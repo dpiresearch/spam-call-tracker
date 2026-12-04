@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Spam Call Tracker</title>
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<header class="top">
+  <h1>Spam Call Tracker</h1>
+  <div class="stats" id="stats"></div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="calls" class="active">Calls</button>
+  <button data-tab="ai">AI answerer</button>
+  <button data-tab="offenders">Repeat offenders</button>
+  <button data-tab="cases">Lawsuits</button>
+  <button data-tab="reports">Reports</button>
+  <button data-tab="bots">Waste their time</button>
+</nav>
+
+<main>
+  <section id="tab-calls" class="tab active">
+    <div class="row sync-row"><button class="ghost small" id="sync">Check for new AI calls</button><span class="meta" id="sync-status"></span></div>
+    <button class="primary big" id="open-log">+ Log a spam call</button>
+    <form id="log-form" class="log-form hidden">
+      <label>Number on caller ID<input name="number" placeholder="(555) 123-4567" inputmode="tel"></label>
+      <label>When<input name="when" type="datetime-local"></label>
+      <div class="row">
+        <label class="check"><input type="checkbox" name="spamRisk" checked> Phone said "Spam Risk"</label>
+      </div>
+      <label>What kind of call
+        <select name="kind">
+          <option>Recorded voice / robocall</option>
+          <option>Live person</option>
+          <option>Silent / hung up</option>
+          <option>Voicemail left</option>
+        </select>
+      </label>
+      <label>What they were selling<input name="pitch" placeholder="Car warranty, solar, debt relief..."></label>
+      <label>Company name they gave<input name="company" placeholder="Leave blank if unknown"></label>
+      <label>Callback number or website they gave<input name="callback" placeholder="Optional"></label>
+      <label>Notes<textarea name="notes" rows="2" placeholder="What they said, agent name..."></textarea></label>
+      <div class="row">
+        <button type="button" class="primary" id="save-call">Save call</button>
+        <button type="button" class="ghost" id="cancel-log">Cancel</button>
+      </div>
+    </form>
+    <ul class="list" id="call-list"></ul>
+    <p class="hint empty hidden" id="calls-empty">No spam calls yet. Next time one comes in, merge it with your AI answerer or log it here.</p>
+  </section>
+
+  <section id="tab-ai" class="tab">
+    <div class="ai-line">
+      <div class="meta">Your AI answerer's number</div>
+      <div class="ai-number" id="ai-number">Not set up</div>
+      <div class="row"><span class="tag green" id="ai-status">Ready to take calls</span><a class="ghost small" id="ai-contact" href="#">Add to Contacts as "Spam Bot"</a></div>
+    </div>
+
+    <form class="log-form hidden" id="setup-form">
+      <h2>Set up your AI line</h2>
+      <p class="hint">Connect a free Vapi account (vapi.ai) to this workspace first; the AI runs there and gets its own phone number.</p>
+      <label>Area code you'd like for its number<input name="area_code" inputmode="numeric" maxlength="3" placeholder="510"></label>
+      <div class="row"><button type="button" class="primary" id="set-up-line">Set up my AI line</button><span class="meta" id="setup-status"></span></div>
+    </form>
+
+    <h2>Send it a spam call</h2>
+    <ol class="steps">
+      <li>Answer the spam call. If it's a recording that says "press 1", press 1 to reach a person.</li>
+      <li>Tap <b>Add Call</b> and call "Spam Bot".</li>
+      <li>Tap <b>Merge Calls</b>, then hang up. The AI keeps them talking. Open this app afterward and the call shows up on its own.</li>
+    </ol>
+
+    <h2>How the AI plays it</h2>
+    <form class="log-form" id="persona-form">
+      <label>Character's first name<input name="character_name"></label>
+      <label>Character<input name="character"></label>
+      <label>Voice
+        <select name="voice">
+          <option value="Leah">Leah: warm, gentle woman</option>
+          <option value="Clara">Clara: grown woman, natural</option>
+          <option value="Zoe">Zoe: calm, soothing woman</option>
+          <option value="Leo">Leo: deep, older-sounding man</option>
+          <option value="Kai">Kai: grown man, natural</option>
+          <option value="Dan">Dan: friendly, casual man</option>
+        </select>
+      </label>
+      <label>Made-up details it can give (never yours)<textarea name="fake_details" rows="3"></textarea></label>
+      <label>First thing it says<input name="first_message"></label>
+      <div class="meta">What it tries to find out, in this order</div>
+      <ul class="checklist">
+        <li class="ok">Company's legal name</li>
+        <li class="ok">Company's mailing address</li>
+        <li class="ok">Website and callback number</li>
+        <li class="ok">Agent's name, and whether they're calling from the US</li>
+        <li class="ok">Then keep them talking as long as possible</li>
+      </ul>
+      <div class="row"><button type="button" class="primary" id="save-persona">Save</button><span class="meta" id="persona-saved"></span></div>
+    </form>
+
+    <h2>About you</h2>
+    <form class="log-form" id="me-form">
+      <label>Your mobile number (so calls you merge in aren't logged as from you)<input name="my_number" inputmode="tel" placeholder="(555) 123-4567"></label>
+      <label class="check"><input type="checkbox" name="on_dnc_list"> My number is on the national Do Not Call list</label>
+      <label>On the list since<input name="dnc_since" type="date"></label>
+      <div class="row"><button type="button" class="primary" id="save-me">Save</button><span class="meta" id="me-saved"></span></div>
+    </form>
+  </section>
+
+  <section id="tab-offenders" class="tab">
+    <p class="hint">Calls grouped by the company behind them, or by number when the company is unknown. Caller ID numbers are often faked, so the company name is what counts.</p>
+    <ul class="list" id="offender-list"></ul>
+  </section>
+
+  <section id="tab-cases" class="tab">
+    <div id="case-list"></div>
+  </section>
+
+  <section id="tab-reports" class="tab">
+    <p class="hint">Reporting each call helps regulators track down and fine the networks that carry robocalls. Tap a button to open the form; the details are ready to paste.</p>
+    <ul class="list" id="report-list"></ul>
+    <div class="note">Spam texts: forward them to <b>7726</b> so your carrier can block the sender.</div>
+  </section>
+
+  <section id="tab-bots" class="tab">
+    <h2>Send spam calls to a bot that wastes their time</h2>
+    <p class="hint">These services answer spam calls with a chatty AI voice that keeps the caller talking. Every minute costs the call center money.</p>
+    <div class="bot">
+      <h3>Jolly Roger Telephone</h3>
+      <p>Works on iPhone. When a spam call comes in, you merge the call with your Jolly Roger number and hang up. The bot takes over and you get the recording afterward.</p>
+      <a href="https://jollyrogertelephone.com/" target="_blank" rel="noopener">Set up Jolly Roger</a>
+    </div>
+    <div class="bot">
+      <h3>RoboKiller</h3>
+      <p>iPhone app that blocks spam calls and can answer them with "Answer Bots" that waste the caller's time.</p>
+      <a href="https://www.robokiller.com/" target="_blank" rel="noopener">Set up RoboKiller</a>
+    </div>
+    <div class="bot">
+      <h3>Your Do Not Call status</h3>
+      <p>Lawsuits only work if your number has been on the national Do Not Call list for at least 31 days. Check or register it once.</p>
+      <a href="https://www.donotcall.gov/" target="_blank" rel="noopener">Check donotcall.gov</a>
+    </div>
+    <div class="note">Don't call spam numbers back. Caller ID is usually faked, so you'd be bothering an innocent person.</div>
+  </section>
+</main>
+
+<div class="sheet hidden" id="sheet"><div class="sheet-body" id="sheet-body"></div></div>
+<script src="/assets/app.js"></script>
+<!--SHELL_PAGE_SCRIPT-->
+</body>
+</html>
